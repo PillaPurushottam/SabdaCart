@@ -1,0 +1,50 @@
+[
+  {
+    "id": "te-rom-biryani-modifier",
+    "language_mode": "tenglish",
+    "utterance": "Naku one chicken dum biryani kavali, konchem takkuva karam pettandi.",
+    "expected": [{"id": "dum-biryani", "qty": 1, "note_keywords": ["less spicy", "less heat", "mild", "less chilli", "takkutva karam"]}]
+  },
+  {
+    "id": "te-mixed-unit-customization",
+    "language_mode": "tenglish",
+    "utterance": "Rendu chicken biryani add cheyyi, one normal and the other extra spicy.",
+    "expected": [{"id": "dum-biryani", "qty": 2, "note_scope": "unit", "note_keywords": ["extra spicy", "spicier", "extra heat"]}]
+  },
+  {
+    "id": "te-lassi-no-ice",
+    "language_mode": "tenglish",
+    "utterance": "Oka mango lassi add cheyyandi, ice vaddu please.",
+    "expected": [{"id": "mango-lassi", "qty": 1, "note_keywords": ["no ice", "without ice", "ice vaddu"]}]
+  },
+  {
+    "id": "te-telugu-script",
+    "language_mode": "tenglish",
+    "utterance": "ఒక చికెన్ దమ్ బిర్యానీ ఇవ్వండి, కొంచెం తక్కువ కారం.",
+    "expected": [{"id": "dum-biryani", "qty": 1, "note_keywords": ["less spicy", "less heat", "mild", "తక్కువ కారం"]}]
+  },
+  {
+    "id": "hi-hinglish-biryani",
+    "language_mode": "hinglish",
+    "utterance": "Mujhe ek chicken dum biryani chahiye, thoda kam spicy rakhna.",
+    "expected": [{"id": "dum-biryani", "qty": 1, "note_keywords": ["less spicy", "kam spicy", "mild", "कम तीखा"]}]
+  },
+  {
+    "id": "hi-hinglish-drink",
+    "language_mode": "hinglish",
+    "utterance": "Ek mango lassi add karo, baraf mat daalna.",
+    "expected": [{"id": "mango-lassi", "qty": 1, "note_keywords": ["no ice", "without ice", "baraf mat"]}]
+  },
+  {
+    "id": "hi-devanagari-vegetarian",
+    "language_mode": "hinglish",
+    "utterance": "एक पनीर टिक्का और दो बटर नान जोड़ो।",
+    "expected": [{"id": "paneer-tikka", "qty": 1, "note_keywords": []}, {"id": "butter-naan", "qty": 2, "note_keywords": []}]
+  },
+  {
+    "id": "hi-customized-mixed-basket",
+    "language_mode": "hinglish",
+    "utterance": "Do biryani chahiye, ek normal aur ek extra spicy, plus one lassi without ice.",
+    "expected": [{"id": "dum-biryani", "qty": 2, "note_scope": "unit", "note_keywords": ["extra spicy", "spicier", "extra heat"]}, {"id": "mango-lassi", "qty": 1, "note_keywords": ["no ice", "without ice"]}]
+  }
+]

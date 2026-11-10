@@ -1,0 +1,7 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+httpx==0.28.1
+python-multipart==0.0.20
+livekit-api==0.8.2
+pymongo[srv]==4.10.1
+python-dotenv==1.0.1
