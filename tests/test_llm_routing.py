@@ -156,7 +156,7 @@ class ProviderRoutingTests(unittest.TestCase):
                 return response
 
         save = MagicMock()
-        request = main.ChatRequest(message="Two mango lassis", conversation_id="test-conversation", language_mode="tenglish", cart=[])
+        request = main.ChatRequest(message="Recommend something refreshing", conversation_id="test-conversation", language_mode="tenglish", cart=[])
         with patch.object(main, "load_conversation", return_value=([], [])), patch.object(main, "save_conversation", save), patch.object(main, "create_router", return_value=SequenceProvider()):
             with self.assertRaises(main.HTTPException) as caught:
                 asyncio.run(main.chat(request))

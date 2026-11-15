@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from backend.business import MENU, calculate_order_total, get_promotions, validate_cart
 from backend.llm import LLMConfig, LLMError, create_router, provider_availability
 from backend.tools import ORDER_TOOLS, execute_tool_call_once
+from backend.parser import parse_order
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
@@ -224,6 +225,13 @@ async def chat(req: ChatRequest):
     try:
         history, stored_cart = load_conversation(req.conversation_id)
         cart = validate_cart(req.cart) if req.cart else stored_cart
+        parsed = parse_order(req.message, cart, history)
+        if parsed is not None:
+            cart, reply = parsed
+            history = [*history, {"role": "user", "content": req.message}, {"role": "assistant", "content": reply}][-30:]
+            save_conversation(req.conversation_id, history, cart)
+            return {"reply": reply, "order": calculate_order_total(cart), "should_checkout": False,
+                    "conversation_id": req.conversation_id, "provider": "deterministic-parser", "model": "menu-parser"}
         messages = [{"role": "system", "content": system_prompt(mode, cart)}, *history, {"role": "user", "content": req.message}]
         provider = create_router()
         checkout = False
