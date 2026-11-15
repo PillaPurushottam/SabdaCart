@@ -7,6 +7,7 @@ import os
 import re
 import sqlite3
 import uuid
+from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Literal
@@ -26,6 +27,15 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 DB_PATH = os.getenv("SQLITE_PATH", str(ROOT / "orders.db"))
 app = FastAPI(title="SabdaCart Voice Ordering", version="2.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://sabdacart-frontend.onrender.com"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 logger = logging.getLogger("sabdacart.api")
 MONGO_CLIENT = None
 

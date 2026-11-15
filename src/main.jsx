@@ -30,11 +30,42 @@ const fallbackMenu = [
   { id: 'mango-lassi', name: 'Mango Lassi', name_te: 'మ్యాంగో లస్సీ', price: 119, category: 'Beverages', available: true, description: 'Alphonso mango · chilled' },
 ];
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
 async function api(path, body, method = 'POST') {
   const isForm = body instanceof FormData;
-  const response = await fetch(path, { method, headers: isForm ? {} : body ? { 'Content-Type': 'application/json' } : {}, body: isForm ? body : body ? JSON.stringify(body) : undefined });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.detail || data.error || 'Something went wrong. Please try again.');
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: isForm
+      ? {}
+      : body
+        ? { 'Content-Type': 'application/json' }
+        : {},
+    body: isForm
+      ? body
+      : body
+        ? JSON.stringify(body)
+        : undefined
+  });
+
+  const raw = await response.text();
+
+  let data = {};
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    throw new Error(`Invalid API response (${response.status}).`);
+  }
+
+  if (!response.ok) {
+    throw new Error(data.detail || data.error || 'Something went wrong.');
+  }
+
+  if (!raw.trim()) {
+    throw new Error('Backend returned an empty response.');
+  }
+
   return data;
 }
 
