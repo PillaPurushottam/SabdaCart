@@ -5,12 +5,36 @@ import './style.css';
 import './premium.css';
 
 const PHOTO = {
-  'dum-biryani': 'https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=600&q=85',
-  'paneer-tikka': 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=85',
-  'pepper-chicken': 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=85',
-  'butter-naan': 'https://images.unsplash.com/photo-1600628422019-0c3cb4d8f4e7?auto=format&fit=crop&w=600&q=85',
-  'gulab-jamun': 'https://images.unsplash.com/photo-1666190092159-5f90b35f91a9?auto=format&fit=crop&w=600&q=85',
-  'mango-lassi': 'https://images.unsplash.com/photo-1571167763905-6e9f9e8e3a8a?auto=format&fit=crop&w=600&q=85',
+  'dum-biryani': '/images/dum-biryani.jpg',
+  'veg-dum-biryani': '/images/veg-dum-biryani.jpg',
+  'mutton-biryani': '/images/mutton-biryani.jpg',
+  'egg-biryani': '/images/egg-biryani.jpg',
+  'veg-pulao': '/images/veg-pulao.jpg',
+  'paneer-butter-masala': '/images/paneer-butter-masala.jpg',
+  'butter-chicken': '/images/butter-chicken.jpg',
+  'fish-curry': '/images/fish-curry.jpg',
+  'prawn-masala': '/images/prawn-masala.jpg',
+  'paneer-tikka': '/images/paneer-tikka.jpg',
+  'pepper-chicken': '/images/pepper-chicken.jpg',
+  'chicken-tikka': '/images/chicken-tikka.jpg',
+  'chicken-65': '/images/chicken-65.jpg',
+  'gobi-manchurian': '/images/gobi-manchurian.jpg',
+  'veg-samosa': '/images/veg-samosa.jpg',
+  'onion-pakoda': '/images/onion-pakoda.jpg',
+  'butter-naan': '/images/butter-naan.jpg',
+  'tandoori-roti': '/images/tandoori-roti.jpg',
+  'garlic-naan': '/images/garlic-naan.jpg',
+  'jeera-rice': '/images/jeera-rice.jpg',
+  'dal-tadka': '/images/dal-tadka.jpg',
+  'curd-rice': '/images/curd-rice.jpg',
+  'plain-raita': '/images/plain-raita.jpg',
+  'masala-papad': '/images/masala-papad.jpg',
+  'gulab-jamun': '/images/gulab-jamun.jpg',
+  'rasmalai': '/images/rasmalai.jpg',
+  'double-ka-meetha': '/images/double-ka-meetha.jpg',
+  'mango-lassi': '/images/mango-lassi.jpg',
+  'sweet-lassi': '/images/sweet-lassi.jpg',
+  'filter-coffee': '/images/filter-coffee.jpg',
 };
 const CATEGORY_PHOTO = {
   Mains: PHOTO['dum-biryani'],
@@ -450,7 +474,7 @@ function App() {
           <label className="menu-search"><Search size={17} /><input ref={menuSearchRef} value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Search biryani, kebab..." aria-label="Search menu" /><kbd>/</kbd></label>
           <div className="menu-tabs">{categories.map(item => <button key={item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div>
           <div className="food-grid" role="region" aria-label="Scrollable restaurant menu" tabIndex="0">{visibleMenu.map(item => <article className="food-card" key={item.id}>
-            <div className="food-photo"><img loading="lazy" decoding="async" src={PHOTO[item.id] || CATEGORY_PHOTO[item.category] || CATEGORY_PHOTO.Mains} alt={item.name} /></div>
+            <div className="food-photo"><img loading="lazy" decoding="async" src={PHOTO[item.id] || '/images/dum-biryani.jpg'} alt={item.name} /></div>
             <div className="food-info"><h3>{item.name}</h3><span className="food-category">{item.category}</span><p>{item.name_te}</p><b>{money(item.price)}</b></div>
             <button className="add-btn" disabled={!item.available} onClick={() => adjustCart(item.id, 1)} aria-label={`Add ${item.name} to basket`}>{cart.find(line => line.id === item.id) ? <><Check size={14} /> {cart.find(line => line.id === item.id).qty}</> : <Plus size={17} />}</button>
           </article>)}{!visibleMenu.length && <div className="empty-menu">No dishes match that search. Try another name or category.</div>}</div>
@@ -491,7 +515,7 @@ function App() {
       <section className="bottom-note" id="how"><div className="bottom-mark"><AudioLines /></div><div><span className="eyebrow">A MORE NATURAL WAY TO ORDER</span><h2>Speak naturally. <em>We’ll get it.</em></h2><p>Prisma listens, language model reasons, and Timbre replies. The backend validates every basket and total.</p></div><a href="#order" className="outline-btn">Try SabdaCart <ArrowRight size={14} /></a></section>
     </main>
 
-    <footer><div className="brand footer-brand"><span className="brand-mark"><Utensils size={16} /></span><span>SABDA<span className="brand-light">CART</span><small>SPICE REPUBLIC · VISAKHAPATNAM</small></span></div><span>Made by Purushottam<span className="footer-heart"></span></span><span className="footer-models">PRISMA · GROK ·Gemini · TIMBRE · LIVEKIT</span></footer>
+    <footer><div className="brand footer-brand"><span className="brand-mark"><Utensils size={16} /></span><span>SABDA<span className="brand-light">CART</span><small>SPICE REPUBLIC · VISAKHAPATNAM</small></span></div><span>Made by Purushottam<span className="footer-heart"></span></span><span className="footer-models">PRISMA · GROK · GEMINI · TIMBRE · LIVEKIT</span></footer>
 
     {error && <div className="error-toast"><span>{error}</span><button onClick={() => setError('')}><X size={15} /></button></div>}{toast && <div className="success-toast"><Check size={15} />{toast}</div>}
 

@@ -221,6 +221,98 @@ def _clarify(cart, question):
     return validate_cart(cart), _say(validate_cart(cart), [], question)
 
 
+def _pending_add_confirmation(history):
+    """Return menu mentions from the immediately preceding add confirmation."""
+    if not history or history[-1].get("role") != "assistant":
+        return None
+    previous = _normalize(history[-1].get("content", ""))
+    match = re.match(r"^would you like me to add\s+(.+?)(?:\?|$)", previous)
+    if not match:
+        return None
+    mentions = _find_mentions(match.group(1))
+    return mentions or None
+
+
+def _confirmation_response(raw):
+    """Recognize short yes/no replies in English, Hinglish, Hindi and Telugu."""
+    cleaned = " ".join(re.sub(r"[^\w\s]", " ", _normalize(raw), flags=re.UNICODE).split())
+    if not cleaned:
+        return None
+
+    no_phrases = {
+        "no", "nope", "nah", "no thanks", "no thank you", "not now", "cancel",
+        "nahi", "nahin", "nahi chahiye", "nahin chahiye", "mat karo", "nako",
+        "haan nahi", "नहीं", "नही", "नहीं चाहिए", "नही चाहिए", "मत करो", "नको",
+        "వద్దు", "వద్దు వద్దు", "అక్కర్లేదు", "అవసరం లేదు", "చేయొద్దు",
+    }
+    if cleaned in no_phrases:
+        return ("decline", None)
+    no_words = {"no", "nope", "nah", "nahi", "nahin", "नहीं", "नही", "వద్దు", "నకో", "नको", "thanks", "thank", "you"}
+    if all(word in no_words for word in cleaned.split()) and any(word in no_words for word in cleaned.split()):
+        return ("decline", None)
+
+    yes_phrases = {
+        "yes please", "yeah please", "sure please", "please do", "go ahead", "do it", "add it",
+        "haan kar do", "han kar do", "haan ji", "ji haan", "theek hai", "thik hai", "kar do",
+        "हाँ जी", "जी हाँ", "जी हां", "ठीक है", "कर दो",
+        "అవును చేయండి", "అవును సరే", "చేయండి", "అలాగే చేయండి",
+    }
+    if cleaned in yes_phrases:
+        return ("accept", None)
+
+    tokens = cleaned.split()
+    count_tokens = [token for token in tokens if token.isdigit() or token in NUMBER_WORDS]
+    other_tokens = [token for token in tokens if token not in count_tokens]
+    yes_words = {
+        "yes", "yeah", "yep", "yup", "sure", "okay", "ok", "please", "avunu", "avunandi",
+        "sare", "alage", "haa", "han", "haan", "ji", "हाँ", "हां", "जी", "ठीक",
+        "అవును", "అవునండి", "సరే", "అలాగే",
+    }
+    is_yes = (not other_tokens and bool(count_tokens)) or (
+        bool(other_tokens) and all(token in yes_words for token in other_tokens)
+    )
+    if is_yes:
+        if len(count_tokens) > 1:
+            return ("ambiguous", None)
+        return ("accept", _qty(count_tokens[0]) if count_tokens else None)
+    return None
+
+
+def _confirm_pending_add(raw, cart, pending_mentions):
+    response = _confirmation_response(raw)
+    if response is None:
+        return None
+    intent, quantity = response
+    if intent == "decline":
+        return validate_cart(cart), _say(cart, [], "No problem.")
+    if intent == "ambiguous":
+        return _clarify(cart, "What quantity should I add?")
+    if quantity is not None and len(pending_mentions) != 1:
+        return _clarify(cart, "Please confirm each item and quantity separately.")
+    quantity = quantity or 1
+    if quantity < 1 or quantity > 20:
+        return _clarify(cart, "Please choose a quantity from 1 to 20.")
+
+    updated = [dict(item, unit_notes=[list(notes) for notes in item.get("unit_notes", [])]) for item in cart]
+    changes = []
+    for _, _, menu_item, _ in pending_mentions:
+        if not menu_item.get("available", False):
+            return _clarify(cart, f"{menu_item['name']} is currently unavailable. Please choose another menu item.")
+        current = next((line for line in updated if line["id"] == menu_item["id"]), None)
+        current_qty = current["qty"] if current else 0
+        if current_qty + quantity > 20:
+            return _clarify(cart, f"You can have up to 20 {menu_item['name']} in the basket.")
+        if current:
+            current["qty"] += quantity
+            while len(current.get("unit_notes", [])) < current["qty"]:
+                current.setdefault("unit_notes", []).append([])
+        else:
+            updated.append({"id": menu_item["id"], "qty": quantity})
+        changes.append(f"added {quantity} {menu_item['name']}")
+    updated = validate_cart(updated)
+    return updated, _say(updated, changes)
+
+
 def _resolve_followup(raw, cart, history, mentions):
     """Handle basket references such as 'make it two' and 'remove that'."""
     is_set = _has_any(raw, SET_WORDS) or bool(re.search(r"\b(make|set|change|increase|decrease)\b.*\b(to|at)\b", raw))
@@ -284,6 +376,11 @@ def parse_order(text, cart, history=None):
     if not raw:
         return None
     cart = validate_cart(cart)
+    pending = _pending_add_confirmation(history or [])
+    if pending:
+        confirmation = _confirm_pending_add(raw, cart, pending)
+        if confirmation is not None:
+            return confirmation
     if _has_any(raw, QUERY_OR_NEGATION):
         return None
     mentions = _find_mentions(raw)
